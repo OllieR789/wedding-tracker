@@ -126,6 +126,15 @@
       <div class="divider"></div>
       <div class="split-col"><div style="font-size:12px;color:#888;margin-bottom:4px" id="split-p2-name">Maddy</div><div style="font-size:20px;font-weight:700" id="split-p2">£0</div><div style="font-size:11px;color:#aaa">/ month</div></div>
     </div>
+    <div style="height:1px;background:#e0f0f8;margin:10px 0"></div>
+    <div class="summary-row hidden" id="commission-row">
+      <span style="color:#888;font-size:13px">💰 Maddy commission</span>
+      <span style="font-weight:700;color:#2d6a8a;font-size:13px" id="commission-val"></span>
+    </div>
+    <div class="summary-row hidden" id="monthly-commit-row">
+      <span style="color:#888;font-size:13px">Total monthly commitment</span>
+      <span style="font-weight:700;font-size:13px" id="monthly-commit-val"></span>
+    </div>
   </div>
 
   <div class="card blue-border" id="payday-card">
@@ -223,13 +232,27 @@
     <div style="font-size:12px;color:#aaa" id="payday-summary"></div>
   </div>
   <div class="card">
-    <div class="lbl">Existing Savings Already Set Aside (£)</div>
+    <div class="lbl">Maddy's Commission</div>
+    <div style="font-size:12px;color:#888;margin-bottom:10px">Average monthly commission on top of base pay.</div>
+    <input id="s-p2commission" type="number" placeholder="e.g. 500" oninput="saveSetting('p2commission',this.value);render()"/>
+    <div class="small">This shows on the dashboard as extra income to factor into your saving power.</div>
+  </div>
+  <div class="card">
+    <div class="lbl">Monthly Savings Contribution</div>
+    <div style="font-size:12px;color:#888;margin-bottom:10px">Set exactly how much each of you commits to saving per month.</div>
+    <div class="row">
+      <div><div style="font-size:12px;color:#888;margin-bottom:4px" id="s-p1savepermonth-label">Ollie (£)</div><input id="s-p1savepermonth" type="number" placeholder="e.g. 300" oninput="saveSetting('p1savepermonth',this.value);render()"/></div>
+      <div><div style="font-size:12px;color:#888;margin-bottom:4px" id="s-p2savepermonth-label">Maddy (£)</div><input id="s-p2savepermonth" type="number" placeholder="e.g. 250" oninput="saveSetting('p2savepermonth',this.value);render()"/></div>
+    </div>
+    <div style="font-size:12px;color:#aaa" id="savepermonth-summary"></div>
+  </div>
     <input id="s-savings" type="number" placeholder="e.g. 2000" class="mt8" oninput="saveSetting('savings',this.value);render()"/>
     <div class="small">Any money already saved for the wedding, separate from individual item payments.</div>
   </div>
 </div>
 
 <script>
+  // Firebase compat SDK - works on GitHub Pages no problem
   firebase.initializeApp({ databaseURL: "https://wedding-tracker-34556-default-rtdb.firebaseio.com" });
   var db = firebase.database();
   var dbRef = db.ref("weddingData");
@@ -269,10 +292,11 @@
     }, 800);
   }
 
+  // App state
   var WEDDING = new Date("2026-10-24T00:00:00");
   var CATS = ["Venue","Catering","Photography","Videography","Flowers","Dress","Suit / Menswear","Rings","Music / DJ / Band","Invitations","Hair & Makeup","Transport","Honeymoon","Cake","Decorations","Other"];
 
-  window.state = { p1name:"Ollie", p2name:"Maddy", p1pay:"", p2pay:"", p1payday:26, p2payday:14, savings:"", items:[] };
+  window.state = { p1name:"Ollie", p2name:"Maddy", p1pay:"", p2pay:"", p1payday:26, p2payday:14, p2commission:"", p1savepermonth:"", p2savepermonth:"", savings:"", items:[] };
 
   function fmt(v){ return new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(v||0); }
   function pad(n){ return String(n).padStart(2,"0"); }
@@ -293,6 +317,7 @@
     return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   }
 
+  // Countdown
   setInterval(function() {
     var diff = WEDDING - new Date();
     if (diff <= 0) return;
@@ -302,7 +327,10 @@
     document.getElementById("cd-secs").textContent = pad(Math.floor((diff%60000)/1000));
   }, 1000);
 
-  function saveSetting(key, val) { window.state[key] = val; saveToFirebase(); }
+  function saveSetting(key, val) {
+    window.state[key] = val;
+    saveToFirebase();
+  }
 
   function populateSettings() {
     var s = window.state;
@@ -313,153 +341,190 @@
     document.getElementById("s-p1day").value = s.p1payday||26;
     document.getElementById("s-p2day").value = s.p2payday||14;
     document.getElementById("s-savings").value = s.savings||"";
+    document.getElementById("s-p2commission").value = s.p2commission||"";
+    document.getElementById("s-p1savepermonth").value = s.p1savepermonth||"";
+    document.getElementById("s-p2savepermonth").value = s.p2savepermonth||"";
   }
 
   function switchTab(name) {
     document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
     document.querySelectorAll("nav button").forEach(function(b){ b.classList.remove("active"); });
     document.getElementById("tab-"+name).classList.add("active");
-    document.querySelectorAll("nav button")[["dashboard","costs","settings"].indexOf(name)].classList.add("active");
+    var idx = ["dashboard","costs","settings"].indexOf(name);
+    document.querySelectorAll("nav button")[idx].classList.add("active");
   }
 
-  function toggleAddForm() { document.getElementById("add-form").classList.toggle("hidden"); }
+  function toggleAddForm() {
+    document.getElementById("add-form").classList.toggle("hidden");
+  }
 
   function updateCardRowStyle(rowId, cbId) {
     var cb = document.getElementById(cbId);
     var row = document.getElementById(rowId);
     row.style.background = cb.checked ? "#fdecea" : "#f4f9fc";
-    row.style.border = "1px solid "+(cb.checked?"#fbb":"#d6eaf5");
+    row.style.border = "1px solid " + (cb.checked ? "#fbb" : "#d6eaf5");
     row.querySelector("label").style.color = cb.checked ? "#c0392b" : "#555";
   }
 
   function addItem() {
     var name = document.getElementById("new-name").value.trim();
     var target = document.getElementById("new-target").value;
-    if (!name||!target) return;
-    window.state.items = (window.state.items||[]).concat([{
-      id:Date.now(), name:name,
-      category:document.getElementById("new-cat").value,
-      target:target, paid:document.getElementById("new-paid").value||"0",
-      onCard:document.getElementById("new-oncard").checked, cardCleared:false
-    }]);
+    if (!name || !target) return;
+    var item = {
+      id: Date.now(),
+      name: name,
+      category: document.getElementById("new-cat").value,
+      target: target,
+      paid: document.getElementById("new-paid").value || "0",
+      onCard: document.getElementById("new-oncard").checked,
+      cardCleared: false
+    };
+    window.state.items = (window.state.items||[]).concat([item]);
     saveToFirebase();
-    document.getElementById("new-name").value="";
-    document.getElementById("new-target").value="";
-    document.getElementById("new-paid").value="";
-    document.getElementById("new-oncard").checked=false;
+    document.getElementById("new-name").value = "";
+    document.getElementById("new-target").value = "";
+    document.getElementById("new-paid").value = "";
+    document.getElementById("new-oncard").checked = false;
     updateCardRowStyle("new-card-row","new-oncard");
     document.getElementById("add-form").classList.add("hidden");
     render();
   }
 
   function deleteItem(id) {
-    window.state.items = window.state.items.filter(function(i){ return i.id!=id; });
-    saveToFirebase(); render();
+    window.state.items = window.state.items.filter(function(i){ return i.id != id; });
+    saveToFirebase();
+    render();
   }
 
   function toggleCardCleared(id) {
-    window.state.items = window.state.items.map(function(i){ return i.id==id?Object.assign({},i,{cardCleared:!i.cardCleared}):i; });
-    saveToFirebase(); render();
+    window.state.items = window.state.items.map(function(i){ return i.id == id ? Object.assign({},i,{cardCleared:!i.cardCleared}) : i; });
+    saveToFirebase();
+    render();
   }
 
-  function saveItemField(id,field,val) {
-    window.state.items = window.state.items.map(function(i){ return i.id==id?Object.assign({},i,{[field]:val}):i; });
-    saveToFirebase(); render();
+  function saveItemField(id, field, val) {
+    window.state.items = window.state.items.map(function(i){ return i.id == id ? Object.assign({},i,{[field]:val}) : i; });
+    saveToFirebase();
+    render();
   }
 
   function render() {
     var s = window.state;
-    var items = s.items||[];
-    var totalTarget = items.reduce(function(a,i){return a+(parseFloat(i.target)||0);},0);
-    var totalPaid = items.reduce(function(a,i){return a+(parseFloat(i.paid)||0);},0);
+    var items = s.items || [];
+    var totalTarget = items.reduce(function(a,i){ return a+(parseFloat(i.target)||0); }, 0);
+    var totalPaid = items.reduce(function(a,i){ return a+(parseFloat(i.paid)||0); }, 0);
     var savings = parseFloat(s.savings)||0;
-    var remaining = Math.max(0,totalTarget-totalPaid-savings);
-    var progress = totalTarget>0?Math.round(((totalPaid+savings)/totalTarget)*100):0;
+    var remaining = Math.max(0, totalTarget - totalPaid - savings);
+    var progress = totalTarget > 0 ? Math.round(((totalPaid+savings)/totalTarget)*100) : 0;
     var now = new Date();
-    var monthsLeft = Math.max(0,(WEDDING.getFullYear()-now.getFullYear())*12+(WEDDING.getMonth()-now.getMonth()));
-    var monthlyNeeded = monthsLeft>0?Math.ceil(remaining/monthsLeft):remaining;
-    var p1pay=parseFloat(s.p1pay)||0, p2pay=parseFloat(s.p2pay)||0, combined=p1pay+p2pay;
-    var payPct = combined>0?Math.round((monthlyNeeded/combined)*100):0;
-    var p1days=countPaydays(s.p1payday||26), p2days=countPaydays(s.p2payday||14);
-    var perPaycheck = (p1days+p2days)>0?Math.ceil(remaining/(p1days+p2days)):0;
-    var cardItems=items.filter(function(i){return i.onCard;});
-    var cardTotal=cardItems.reduce(function(a,i){return a+(parseFloat(i.target)||0);},0);
-    var cardClearedAmt=cardItems.filter(function(i){return i.cardCleared;}).reduce(function(a,i){return a+(parseFloat(i.target)||0);},0);
-    var cardOwed=cardTotal-cardClearedAmt;
+    var monthsLeft = Math.max(0, (WEDDING.getFullYear()-now.getFullYear())*12+(WEDDING.getMonth()-now.getMonth()));
+    var monthlyNeeded = monthsLeft > 0 ? Math.ceil(remaining/monthsLeft) : remaining;
+    var p1pay = parseFloat(s.p1pay)||0;
+    var p2pay = parseFloat(s.p2pay)||0;
+    var combined = p1pay + p2pay;
+    var payPct = combined > 0 ? Math.round((monthlyNeeded/combined)*100) : 0;
+    var p1days = countPaydays(s.p1payday||26);
+    var p2days = countPaydays(s.p2payday||14);
+    var perPaycheck = (p1days+p2days) > 0 ? Math.ceil(remaining/(p1days+p2days)) : 0;
+    var cardItems = items.filter(function(i){ return i.onCard; });
+    var cardTotal = cardItems.reduce(function(a,i){ return a+(parseFloat(i.target)||0); }, 0);
+    var cardClearedAmt = cardItems.filter(function(i){ return i.cardCleared; }).reduce(function(a,i){ return a+(parseFloat(i.target)||0); }, 0);
+    var cardOwed = cardTotal - cardClearedAmt;
 
-    document.getElementById("progress-ring").setAttribute("stroke-dashoffset",370.7-(Math.min(progress,100)/100)*370.7);
-    document.getElementById("progress-pct").textContent=progress+"%";
-    document.getElementById("stat-total").textContent=fmt(totalTarget);
-    document.getElementById("stat-saved").textContent=fmt(totalPaid+savings);
-    document.getElementById("stat-needed").textContent=fmt(remaining);
-    document.getElementById("monthly-target").textContent=fmt(monthlyNeeded);
-    document.getElementById("months-left-text").textContent=monthsLeft+" months until the big day";
-    document.getElementById("pay-pct-text").innerHTML=combined>0?"That's <span style='color:#a8d8ee;font-weight:700'>"+payPct+"%</span> of your combined take-home of "+fmt(combined):"";
-    document.getElementById("split-p1-name").textContent=s.p1name||"Ollie";
-    document.getElementById("split-p2-name").textContent=s.p2name||"Maddy";
-    document.getElementById("split-p1").textContent=fmt(monthlyNeeded/2);
-    document.getElementById("split-p2").textContent=fmt(monthlyNeeded/2);
-    document.getElementById("split-card").style.display=combined>0?"":"none";
-    document.getElementById("pay1-name").textContent=s.p1name||"Ollie";
-    document.getElementById("pay2-name").textContent=s.p2name||"Maddy";
-    document.getElementById("pay1-count").textContent=p1days;
-    document.getElementById("pay2-count").textContent=p2days;
-    document.getElementById("pay1-next").textContent="Next: "+nextPayday(s.p1payday||26);
-    document.getElementById("pay2-next").textContent="Next: "+nextPayday(s.p2payday||14);
-    document.getElementById("total-paychecks").textContent=p1days+p2days;
-    document.getElementById("payday-needed").textContent=fmt(remaining);
-    document.getElementById("per-paycheck").textContent=fmt(perPaycheck);
-    document.getElementById("payday-card").style.display=combined>0?"":"none";
-    document.getElementById("card-status-pill").textContent=cardOwed>0?fmt(cardOwed)+" outstanding":"All cleared";
-    document.getElementById("card-status-pill").className="pill "+(cardOwed>0?"red":"green");
-    document.getElementById("card-empty").style.display=cardItems.length===0?"":"none";
-    document.getElementById("card-totals").classList.toggle("hidden",cardItems.length===0);
-    document.getElementById("card-total-val").textContent=fmt(cardTotal);
-    document.getElementById("card-cleared-val").textContent=fmt(cardClearedAmt);
-    document.getElementById("card-owed-val").textContent=fmt(cardOwed);
+    // Ring
+    var circ = 370.7;
+    document.getElementById("progress-ring").setAttribute("stroke-dashoffset", circ-(Math.min(progress,100)/100)*circ);
+    document.getElementById("progress-pct").textContent = progress+"%";
+    document.getElementById("stat-total").textContent = fmt(totalTarget);
+    document.getElementById("stat-saved").textContent = fmt(totalPaid+savings);
+    document.getElementById("stat-needed").textContent = fmt(remaining);
 
-    var cardEl=document.getElementById("card-items");
-    cardEl.innerHTML="";
-    cardItems.forEach(function(item){
-      var d=document.createElement("div");
-      d.className="card-item";
-      d.innerHTML='<div><div style="font-size:14px;font-weight:600">'+item.name+'</div><div style="font-size:11px;color:#aaa">'+item.category+'</div></div>'
-        +'<div style="display:flex;align-items:center;gap:8px"><div style="text-align:right"><div style="font-size:14px;font-weight:700">'+fmt(item.target)+'</div>'
+    // Monthly
+    document.getElementById("monthly-target").textContent = fmt(monthlyNeeded);
+    document.getElementById("months-left-text").textContent = monthsLeft+" months until the big day";
+    document.getElementById("pay-pct-text").innerHTML = combined > 0 ? "That's <span style='color:#a8d8ee;font-weight:700'>"+payPct+"%</span> of your combined take-home of "+fmt(combined) : "";
+
+    // Split
+    var p1save = parseFloat(s.p1savepermonth)||0;
+    var p2save = parseFloat(s.p2savepermonth)||0;
+    var p2commission = parseFloat(s.p2commission)||0;
+    var totalMonthlyCommit = p1save + p2save;
+
+    document.getElementById("split-p1-name").textContent = s.p1name||"Ollie";
+    document.getElementById("split-p2-name").textContent = s.p2name||"Maddy";
+    document.getElementById("split-p1").textContent = p1save > 0 ? fmt(p1save) : fmt(monthlyNeeded/2);
+    document.getElementById("split-p2").textContent = p2save > 0 ? fmt(p2save) : fmt(monthlyNeeded/2);
+    document.getElementById("split-card").style.display = combined > 0 ? "" : "none";
+    document.getElementById("commission-row").style.display = p2commission > 0 ? "" : "none";
+    document.getElementById("commission-val").textContent = fmt(p2commission) + " / month expected";
+    document.getElementById("monthly-commit-row").style.display = totalMonthlyCommit > 0 ? "" : "none";
+    document.getElementById("monthly-commit-val").textContent = fmt(totalMonthlyCommit) + " / month combined";
+
+    // Payday
+    document.getElementById("pay1-name").textContent = s.p1name||"Ollie";
+    document.getElementById("pay2-name").textContent = s.p2name||"Maddy";
+    document.getElementById("pay1-count").textContent = p1days;
+    document.getElementById("pay2-count").textContent = p2days;
+    document.getElementById("pay1-next").textContent = "Next: "+nextPayday(s.p1payday||26);
+    document.getElementById("pay2-next").textContent = "Next: "+nextPayday(s.p2payday||14);
+    document.getElementById("total-paychecks").textContent = p1days+p2days;
+    document.getElementById("payday-needed").textContent = fmt(remaining);
+    document.getElementById("per-paycheck").textContent = fmt(perPaycheck);
+    document.getElementById("payday-card").style.display = combined > 0 ? "" : "none";
+
+    // Credit card
+    document.getElementById("card-status-pill").textContent = cardOwed > 0 ? fmt(cardOwed)+" outstanding" : "All cleared";
+    document.getElementById("card-status-pill").className = "pill "+(cardOwed > 0 ? "red" : "green");
+    document.getElementById("card-empty").style.display = cardItems.length === 0 ? "" : "none";
+    document.getElementById("card-totals").classList.toggle("hidden", cardItems.length === 0);
+    document.getElementById("card-total-val").textContent = fmt(cardTotal);
+    document.getElementById("card-cleared-val").textContent = fmt(cardClearedAmt);
+    document.getElementById("card-owed-val").textContent = fmt(cardOwed);
+    var cardEl = document.getElementById("card-items");
+    cardEl.innerHTML = "";
+    cardItems.forEach(function(item) {
+      var d = document.createElement("div");
+      d.className = "card-item";
+      d.innerHTML = '<div><div style="font-size:14px;font-weight:600">'+item.name+'</div><div style="font-size:11px;color:#aaa">'+item.category+'</div></div>'
+        +'<div style="display:flex;align-items:center;gap:8px">'
+        +'<div style="text-align:right"><div style="font-size:14px;font-weight:700">'+fmt(item.target)+'</div>'
         +'<div style="font-size:11px;color:'+(item.cardCleared?"#2e7d32":"#c0392b")+'">'+(item.cardCleared?"Cleared":"Outstanding")+'</div></div>'
         +'<button class="circle-btn" onclick="toggleCardCleared('+item.id+')" style="background:'+(item.cardCleared?"#e8f5e9":"#fdecea")+';color:'+(item.cardCleared?"#2e7d32":"#c0392b")+'">'+(item.cardCleared?"✓":"○")+'</button></div>';
       cardEl.appendChild(d);
     });
 
-    var bk=document.getElementById("breakdown-items");
-    bk.innerHTML="";
-    var hasBreakdown=false;
-    CATS.forEach(function(cat){
-      var ci=items.filter(function(i){return i.category===cat;});
-      if(!ci.length)return;
-      hasBreakdown=true;
-      var t=ci.reduce(function(a,i){return a+(parseFloat(i.target)||0);},0);
-      var p=ci.reduce(function(a,i){return a+(parseFloat(i.paid)||0);},0);
-      var pct=t>0?Math.round((p/t)*100):0;
-      var d=document.createElement("div");
-      d.style.marginBottom="10px";
-      d.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:14px">'+cat+'</span><span style="font-size:13px;font-weight:700">'+fmt(t)+'</span></div>'
+    // Breakdown
+    var bk = document.getElementById("breakdown-items");
+    bk.innerHTML = "";
+    var hasBreakdown = false;
+    CATS.forEach(function(cat) {
+      var catItems = items.filter(function(i){ return i.category===cat; });
+      if (!catItems.length) return;
+      hasBreakdown = true;
+      var total = catItems.reduce(function(a,i){ return a+(parseFloat(i.target)||0); },0);
+      var paid = catItems.reduce(function(a,i){ return a+(parseFloat(i.paid)||0); },0);
+      var pct = total > 0 ? Math.round((paid/total)*100) : 0;
+      var d = document.createElement("div");
+      d.style.marginBottom = "10px";
+      d.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:14px">'+cat+'</span><span style="font-size:13px;font-weight:700">'+fmt(total)+'</span></div>'
         +'<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%;background:#7bb8d4"></div></div>'
-        +'<div style="font-size:11px;color:#aaa;margin-top:2px">'+fmt(p)+' paid</div>';
+        +'<div style="font-size:11px;color:#aaa;margin-top:2px">'+fmt(paid)+' paid</div>';
       bk.appendChild(d);
     });
-    document.getElementById("breakdown-card").classList.toggle("hidden",!hasBreakdown);
+    document.getElementById("breakdown-card").classList.toggle("hidden", !hasBreakdown);
 
-    var list=document.getElementById("items-list");
-    list.innerHTML="";
-    document.getElementById("items-empty").style.display=items.length===0?"":"none";
-    items.forEach(function(item){
-      var pct=parseFloat(item.target)>0?Math.round(((parseFloat(item.paid)||0)/parseFloat(item.target))*100):0;
-      var done=pct>=100;
-      var d=document.createElement("div");
-      d.className="edit-box mb10";
-      var opts=CATS.map(function(c){return'<option'+(c===item.category?' selected':'')+'>'+c+'</option>';}).join("");
-      d.innerHTML='<input style="margin-bottom:8px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b;box-sizing:border-box" value="'+item.name+'" onchange="saveItemField('+item.id+',\'name\',this.value)"/>'
-        +'<select style="margin-bottom:8px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b" onchange="saveItemField('+item.id+',\'category\',this.value)">'+opts+'</select>'
+    // Items list
+    var list = document.getElementById("items-list");
+    list.innerHTML = "";
+    document.getElementById("items-empty").style.display = items.length === 0 ? "" : "none";
+    items.forEach(function(item) {
+      var pct = parseFloat(item.target) > 0 ? Math.round(((parseFloat(item.paid)||0)/parseFloat(item.target))*100) : 0;
+      var done = pct >= 100;
+      var d = document.createElement("div");
+      d.className = "edit-box mb10";
+      var catOpts = CATS.map(function(c){ return '<option'+(c===item.category?' selected':'')+'>'+c+'</option>'; }).join("");
+      d.innerHTML = '<input style="margin-bottom:8px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b;box-sizing:border-box" value="'+item.name+'" onchange="saveItemField('+item.id+',\'name\',this.value)"/>'
+        +'<select style="margin-bottom:8px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b" onchange="saveItemField('+item.id+',\'category\',this.value)">'+catOpts+'</select>'
         +'<div class="row"><input type="number" value="'+item.target+'" placeholder="Total (£)" onchange="saveItemField('+item.id+',\'target\',this.value)" style="padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b"/>'
         +'<input type="number" value="'+item.paid+'" placeholder="Paid (£)" onchange="saveItemField('+item.id+',\'paid\',this.value)" style="padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:\'Cormorant Garamond\',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b"/></div>'
         +'<div class="check-row mb10" style="background:'+(item.onCard?"#fdecea":"#f4f9fc")+';border:1px solid '+(item.onCard?"#fbb":"#d6eaf5")+'">'
@@ -474,12 +539,17 @@
       list.appendChild(d);
     });
 
-    document.getElementById("s-p1pay-label").textContent=(s.p1name||"Ollie")+" (£)";
-    document.getElementById("s-p2pay-label").textContent=(s.p2name||"Maddy")+" (£)";
-    document.getElementById("s-p1day-label").textContent=(s.p1name||"Ollie")+" payday";
-    document.getElementById("s-p2day-label").textContent=(s.p2name||"Maddy")+" payday";
-    document.getElementById("combined-pay-text").textContent=combined>0?"Combined take-home: "+fmt(combined)+" / month":"";
-    document.getElementById("payday-summary").textContent=(s.p1name||"Ollie")+" paid on the "+(s.p1payday||26)+"th · "+(s.p2name||"Maddy")+" paid on the "+(s.p2payday||14)+"th";
+    // Settings labels
+    document.getElementById("s-p1pay-label").textContent = (s.p1name||"Ollie")+" (£)";
+    document.getElementById("s-p2pay-label").textContent = (s.p2name||"Maddy")+" (£)";
+    document.getElementById("s-p1day-label").textContent = (s.p1name||"Ollie")+" payday";
+    document.getElementById("s-p2day-label").textContent = (s.p2name||"Maddy")+" payday";
+    document.getElementById("s-p1savepermonth-label").textContent = (s.p1name||"Ollie")+" (£)";
+    document.getElementById("s-p2savepermonth-label").textContent = (s.p2name||"Maddy")+" (£)";
+    document.getElementById("combined-pay-text").textContent = combined > 0 ? "Combined take-home: "+fmt(combined)+" / month" : "";
+    document.getElementById("payday-summary").textContent = (s.p1name||"Ollie")+" paid on the "+(s.p1payday||26)+"th · "+(s.p2name||"Maddy")+" paid on the "+(s.p2payday||14)+"th";
+    var p1s=parseFloat(s.p1savepermonth)||0, p2s=parseFloat(s.p2savepermonth)||0;
+    document.getElementById("savepermonth-summary").textContent = (p1s+p2s)>0 ? "Combined monthly commitment: "+fmt(p1s+p2s) : "";
   }
 
   populateSettings();
