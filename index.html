@@ -1,568 +1,564 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ollie & Maddy | Wedding Tracker</title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ollie & Maddy 💜</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
-    const firebaseConfig = {
-      databaseURL: "https://wedding-tracker-34556-default-rtdb.firebaseio.com"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const dataRef = ref(db, "weddingData");
-
-    window.__fbRef = dataRef;
-    window.__fbSet = set;
-    window.__fbOnValue = onValue;
-    window.__fbReady = true;
-    window.dispatchEvent(new Event("fbready"));
-  </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #f4f9fc; font-family: 'Cormorant Garamond', Georgia, serif; }
-    .sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#f4f9fc;font-family:'Cormorant Garamond',Georgia,serif;color:#1a2e3b;padding-bottom:80px}
+    .header{background:linear-gradient(135deg,#1a3a4f,#2d6a8a);color:#eaf5fb;padding:28px 20px 20px;text-align:center}
+    .header h1{font-size:26px;font-weight:700;letter-spacing:1px;margin:4px 0}
+    .header p{font-size:13px;opacity:.7;font-style:italic;margin-top:4px}
+    .countdown{margin-top:12px;display:flex;gap:8px;justify-content:center}
+    .cd-box{background:rgba(255,255,255,.1);border-radius:8px;padding:6px 10px;min-width:52px;text-align:center}
+    .cd-num{font-size:22px;font-weight:700;color:#fff;line-height:1}
+    .cd-label{font-size:10px;color:#a8d8ee;margin-top:2px}
+    .cd-title{font-size:11px;letter-spacing:1.2px;color:#a8d8ee;text-transform:uppercase;margin-bottom:6px}
+    .sync{margin-top:10px;font-size:11px;color:#a8d8ee;opacity:.8;display:flex;align-items:center;justify-content:center;gap:5px}
+    .sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+    nav{display:flex;background:#fff;border-bottom:1px solid #d6eaf5;position:sticky;top:0;z-index:10}
+    nav button{flex:1;padding:12px 4px;border:none;background:none;font-family:'Cormorant Garamond',Georgia,serif;font-size:13px;cursor:pointer;letter-spacing:.5px;border-bottom:2px solid transparent;color:#888}
+    nav button.active{font-weight:700;color:#2d6a8a;border-bottom-color:#7bb8d4}
+    .card{background:#fff;border-radius:12px;padding:16px;margin:12px 14px;box-shadow:0 2px 12px rgba(26,58,79,.07);border:1px solid #e0f0f8}
+    .card.red-border{border-color:#ffd6d6}
+    .card.blue-border{border-color:#c8e6f5}
+    .card.dark{background:linear-gradient(135deg,#1a3a4f,#2d6a8a);color:#eaf5fb}
+    .lbl{font-size:11px;letter-spacing:1.2px;color:#888;text-transform:uppercase;margin-bottom:4px}
+    .lbl.blue{color:#2d6a8a}
+    .lbl.red{color:#c0392b}
+    .lbl.light{color:#a8d8ee}
+    input,select{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:'Cormorant Garamond',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b;box-sizing:border-box}
+    .row{display:flex;gap:10px;margin-bottom:10px}
+    .row>*{flex:1}
+    .btn{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;font-weight:700;letter-spacing:.5px}
+    .btn.primary{background:#1a3a4f;color:#eaf5fb}
+    .btn.blue{background:#7bb8d4;color:#fff}
+    .btn.ghost{background:#e0f0f8;color:#1a2e3b}
+    .btn.danger{background:#e0f0f8;color:#c00}
+    .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px}
+    .pill.green{background:#e8f5e9;color:#2e7d32}
+    .pill.blue{background:#e0f4fb;color:#2d6a8a}
+    .pill.red{background:#fdecea;color:#c0392b}
+    .progress-bar{height:6px;background:#e0f0f8;border-radius:3px;overflow:hidden;margin-top:4px}
+    .progress-fill{height:100%;border-radius:3px;transition:width .5s ease}
+    .ring-wrap{display:flex;justify-content:center;margin:8px 0;position:relative}
+    .ring-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+    .stats{display:flex;justify-content:space-around;margin-top:8px}
+    .stat .lbl{margin-bottom:2px}
+    .stat .val{font-size:18px;font-weight:700}
+    .item-row{border-bottom:1px solid #e0f0f8;padding-bottom:12px;margin-bottom:12px;cursor:pointer}
+    .item-top{display:flex;justify-content:space-between;align-items:center}
+    .edit-box{background:#f4f9fc;border-radius:10px;padding:14px;margin-bottom:10px}
+    .check-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;margin-bottom:10px}
+    .check-row input[type=checkbox]{width:16px;height:16px;cursor:pointer}
+    .check-row label{font-size:14px;cursor:pointer}
+    .split-row{display:flex;gap:0}
+    .split-col{flex:1;text-align:center;padding:8px}
+    .divider{width:1px;background:#e0f0f8}
+    .pay-box{background:#eaf5fb;border-radius:10px;padding:12px;text-align:center;flex:1}
+    .summary-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+    .card-item{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #fdecea}
+    .circle-btn{width:28px;height:28px;border-radius:50%;border:none;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+    .empty{text-align:center;padding:20px 0;color:#aaa;font-size:14px}
+    .add-form{background:#f4f9fc;border-radius:10px;padding:14px;margin-bottom:14px}
+    .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .hidden{display:none}
+    .tab{display:none}
+    .tab.active{display:block}
+    .mb8{margin-bottom:8px}
+    .mb10{margin-bottom:10px}
+    .mt4{margin-top:4px}
+    .mt8{margin-top:8px}
+    .mt12{margin-top:12px}
+    .small{font-size:12px;color:#aaa;margin-top:6px}
   </style>
 </head>
 <body>
-  <div id="root"></div>
-  <script type="text/babel">
-    const { useState, useEffect, useRef } = React;
-
-    const CATEGORIES = [
-      "Venue", "Catering", "Photography", "Videography", "Flowers", "Dress",
-      "Suit / Menswear", "Rings", "Music / DJ / Band", "Invitations",
-      "Hair & Makeup", "Transport", "Honeymoon", "Cake", "Decorations", "Other"
-    ];
-
-    const WEDDING_DATE = "2026-10-24";
-
-    const formatCurrency = (val) =>
-      new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(val || 0);
-
-    function countPaydays(dayOfMonth, weddingDate) {
-      if (!weddingDate) return 0;
-      const now = new Date();
-      const wed = new Date(weddingDate);
-      let count = 0;
-      let d = new Date(now.getFullYear(), now.getMonth(), dayOfMonth);
-      if (d <= now) d = new Date(d.getFullYear(), d.getMonth() + 1, dayOfMonth);
-      while (d <= wed) {
-        count++;
-        d = new Date(d.getFullYear(), d.getMonth() + 1, dayOfMonth);
-      }
-      return count;
+ 
+<div class="header">
+  <div style="font-size:22px;margin-bottom:4px">💍</div>
+  <h1>Ollie & Maddy 💜</h1>
+  <p>24th October 2026</p>
+  <div class="cd-title mt12">Countdown to the big day</div>
+  <div class="countdown">
+    <div class="cd-box"><div class="cd-num" id="cd-days">00</div><div class="cd-label">Days</div></div>
+    <div class="cd-box"><div class="cd-num" id="cd-hrs">00</div><div class="cd-label">Hrs</div></div>
+    <div class="cd-box"><div class="cd-num" id="cd-mins">00</div><div class="cd-label">Mins</div></div>
+    <div class="cd-box"><div class="cd-num" id="cd-secs">00</div><div class="cd-label">Secs</div></div>
+  </div>
+  <div class="sync mt8"><span class="sync-dot" id="sync-dot" style="background:#aaa"></span><span id="sync-text">Connecting...</span></div>
+</div>
+ 
+<nav>
+  <button class="active" onclick="switchTab('dashboard')">Dashboard</button>
+  <button onclick="switchTab('costs')">Costs</button>
+  <button onclick="switchTab('settings')">Settings</button>
+</nav>
+ 
+<div id="tab-dashboard" class="tab active">
+  <!-- Progress ring -->
+  <div class="card" style="text-align:center">
+    <div class="lbl">Overall Progress</div>
+    <div class="ring-wrap">
+      <svg width="130" height="130" style="transform:rotate(-90deg)">
+        <circle cx="65" cy="65" r="59" fill="none" stroke="#e8f4fa" stroke-width="12"/>
+        <circle cx="65" cy="65" r="59" fill="none" stroke="#7bb8d4" stroke-width="12"
+          stroke-dasharray="370.7" stroke-dashoffset="370.7" stroke-linecap="round"
+          id="progress-ring" style="transition:stroke-dashoffset .8s ease"/>
+      </svg>
+      <div class="ring-label">
+        <div style="font-size:26px;font-weight:700;color:#2d6a8a" id="progress-pct">0%</div>
+        <div style="font-size:10px;color:#888">saved</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="lbl">Total Budget</div><div class="val" id="stat-total">£0</div></div>
+      <div class="stat"><div class="lbl">Saved So Far</div><div class="val" style="color:#2e7d32" id="stat-saved">£0</div></div>
+      <div class="stat"><div class="lbl">Still Needed</div><div class="val" style="color:#7bb8d4" id="stat-needed">£0</div></div>
+    </div>
+  </div>
+ 
+  <!-- Monthly target -->
+  <div class="card dark">
+    <div class="lbl light">Monthly Savings Target</div>
+    <div style="font-size:42px;font-weight:700;color:#a8d8ee;line-height:1" id="monthly-target">£0</div>
+    <div style="font-size:13px;opacity:.7;margin-top:4px" id="months-left-text"></div>
+    <div style="font-size:13px;margin-top:8px;opacity:.9" id="pay-pct-text"></div>
+  </div>
+ 
+  <!-- Split -->
+  <div class="card" id="split-card">
+    <div class="lbl">Split by Person</div>
+    <div class="split-row">
+      <div class="split-col"><div style="font-size:12px;color:#888;margin-bottom:4px" id="split-p1-name">Ollie</div><div style="font-size:20px;font-weight:700" id="split-p1">£0</div><div style="font-size:11px;color:#aaa">/ month</div></div>
+      <div class="divider"></div>
+      <div class="split-col"><div style="font-size:12px;color:#888;margin-bottom:4px" id="split-p2-name">Maddy</div><div style="font-size:20px;font-weight:700" id="split-p2">£0</div><div style="font-size:11px;color:#aaa">/ month</div></div>
+    </div>
+  </div>
+ 
+  <!-- Payday planner -->
+  <div class="card blue-border" id="payday-card">
+    <div class="lbl blue">Payday Savings Planner</div>
+    <div style="font-size:13px;color:#555;margin-bottom:12px">Based on your actual paydays between now and the wedding.</div>
+    <div class="row mb10">
+      <div class="pay-box"><div class="lbl blue" id="pay1-name">Ollie</div><div style="font-size:20px;font-weight:700;color:#1a3a4f" id="pay1-count">0</div><div style="font-size:11px;color:#888">paydays left</div><div style="font-size:12px;color:#2d6a8a;margin-top:4px" id="pay1-next"></div></div>
+      <div class="pay-box"><div class="lbl blue" id="pay2-name">Maddy</div><div style="font-size:20px;font-weight:700;color:#1a3a4f" id="pay2-count">0</div><div style="font-size:11px;color:#888">paydays left</div><div style="font-size:12px;color:#2d6a8a;margin-top:4px" id="pay2-next"></div></div>
+    </div>
+    <div style="background:#f4f9fc;border-radius:10px;padding:12px">
+      <div class="summary-row"><span style="color:#555">Total paychecks remaining</span><span style="font-weight:700" id="total-paychecks">0</span></div>
+      <div class="summary-row"><span style="color:#555">Still needed</span><span style="font-weight:700;color:#7bb8d4" id="payday-needed">£0</span></div>
+      <div style="height:1px;background:#e0f0f8;margin:8px 0"></div>
+      <div class="summary-row"><span style="font-size:14px;color:#1a3a4f;font-weight:600">Save per paycheck</span><span style="font-size:18px;font-weight:700;color:#2d6a8a" id="per-paycheck">£0</span></div>
+    </div>
+  </div>
+ 
+  <!-- Credit card -->
+  <div class="card red-border">
+    <div class="section-header">
+      <div class="lbl red">On the Credit Card</div>
+      <span class="pill" id="card-status-pill">All cleared</span>
+    </div>
+    <div id="card-empty" class="empty">No items marked as paid by card yet.</div>
+    <div id="card-items"></div>
+    <div id="card-totals" class="hidden">
+      <div class="summary-row"><span style="color:#888">Total charged to card</span><span style="font-weight:700" id="card-total-val">£0</span></div>
+      <div class="summary-row"><span style="color:#2e7d32">Cleared</span><span style="font-weight:700;color:#2e7d32" id="card-cleared-val">£0</span></div>
+      <div class="summary-row"><span style="color:#c0392b">Still owed</span><span style="font-weight:700;color:#c0392b" id="card-owed-val">£0</span></div>
+    </div>
+  </div>
+ 
+  <!-- Category breakdown -->
+  <div class="card" id="breakdown-card">
+    <div class="lbl">Cost Breakdown</div>
+    <div id="breakdown-items"></div>
+  </div>
+</div>
+ 
+<div id="tab-costs" class="tab">
+  <div class="card">
+    <div class="section-header">
+      <div class="lbl">Wedding Costs</div>
+      <button class="btn blue" onclick="toggleAddForm()">+ Add</button>
+    </div>
+    <div class="add-form hidden" id="add-form">
+      <div class="mb8"><input id="new-name" placeholder="Item name (e.g. Venue deposit)"/></div>
+      <div class="mb8">
+        <select id="new-cat">
+          <option>Venue</option><option>Catering</option><option>Photography</option><option>Videography</option>
+          <option>Flowers</option><option>Dress</option><option>Suit / Menswear</option><option>Rings</option>
+          <option>Music / DJ / Band</option><option>Invitations</option><option>Hair & Makeup</option>
+          <option>Transport</option><option>Honeymoon</option><option>Cake</option><option>Decorations</option><option>Other</option>
+        </select>
+      </div>
+      <div class="row">
+        <input id="new-target" type="number" placeholder="Total cost (£)"/>
+        <input id="new-paid" type="number" placeholder="Paid so far (£)"/>
+      </div>
+      <div class="check-row mb10" id="new-card-row" style="background:#f4f9fc;border:1px solid #d6eaf5">
+        <input type="checkbox" id="new-oncard" onchange="updateCardRowStyle('new-card-row','new-oncard')"/>
+        <label for="new-oncard">💳 Paid by credit card</label>
+      </div>
+      <div class="row">
+        <button class="btn primary" onclick="addItem()">Save</button>
+        <button class="btn ghost" onclick="toggleAddForm()">Cancel</button>
+      </div>
+    </div>
+    <div id="items-empty" class="empty">No costs added yet. Hit the button above to start.</div>
+    <div id="items-list"></div>
+  </div>
+</div>
+ 
+<div id="tab-settings" class="tab">
+  <div class="card">
+    <div class="lbl">Names</div>
+    <div class="row mt8">
+      <div><div style="font-size:12px;color:#888;margin-bottom:4px">Person 1</div><input id="s-p1name" oninput="saveSetting('p1name',this.value);render()"/></div>
+      <div><div style="font-size:12px;color:#888;margin-bottom:4px">Person 2</div><input id="s-p2name" oninput="saveSetting('p2name',this.value);render()"/></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl">Monthly Take-Home Pay</div>
+    <div class="row mt8">
+      <div><div style="font-size:12px;color:#888;margin-bottom:4px" id="s-p1pay-label">Ollie (£)</div><input id="s-p1pay" type="number" placeholder="e.g. 2400" oninput="saveSetting('p1pay',this.value);render()"/></div>
+      <div><div style="font-size:12px;color:#888;margin-bottom:4px" id="s-p2pay-label">Maddy (£)</div><input id="s-p2pay" type="number" placeholder="e.g. 2000" oninput="saveSetting('p2pay',this.value);render()"/></div>
+    </div>
+    <div style="font-size:13px;color:#888;margin-top:4px" id="combined-pay-text"></div>
+  </div>
+  <div class="card">
+    <div class="lbl">Pay Dates</div>
+    <div style="font-size:12px;color:#888;margin-bottom:10px">Which day of the month does each of you get paid?</div>
+    <div class="row">
+      <div><div style="font-size:12px;color:#888;margin-bottom:4px" id="s-p1day-label">Ollie payday</div><input id="s-p1day" type="number" min="1" max="31" placeholder="e.g. 26" oninput="saveSetting('p1payday',parseInt(this.value)||26);render()"/></div>
+      <div><div style="font-size:12px;color:#888;margin-bottom:4px" id="s-p2day-label">Maddy payday</div><input id="s-p2day" type="number" min="1" max="31" placeholder="e.g. 14" oninput="saveSetting('p2payday',parseInt(this.value)||14);render()"/></div>
+    </div>
+    <div style="font-size:12px;color:#aaa" id="payday-summary"></div>
+  </div>
+  <div class="card">
+    <div class="lbl">Existing Savings Already Set Aside (£)</div>
+    <input id="s-savings" type="number" placeholder="e.g. 2000" class="mt8" oninput="saveSetting('savings',this.value);render()"/>
+    <div class="small">Any money already saved for the wedding, separate from individual item payments.</div>
+  </div>
+</div>
+ 
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+ 
+  const app = initializeApp({ databaseURL: "https://wedding-tracker-34556-default-rtdb.firebaseio.com" });
+  const db = getDatabase(app);
+  const dbRef = ref(db, "weddingData");
+ 
+  let saveTimer = null;
+  let suppressing = false;
+ 
+  function setSyncStatus(status) {
+    const dot = document.getElementById("sync-dot");
+    const txt = document.getElementById("sync-text");
+    const colors = { synced:"#4caf50", saving:"#f9a825", error:"#c0392b", connecting:"#aaa" };
+    const labels = { synced:"Synced", saving:"Saving...", error:"Sync error", connecting:"Connecting..." };
+    dot.style.background = colors[status];
+    txt.textContent = labels[status];
+  }
+ 
+  onValue(dbRef, (snapshot) => {
+    const val = snapshot.val();
+    if (val) {
+      suppressing = true;
+      window.state = Object.assign(window.state, val);
+      populateSettings();
+      render();
+      setSyncStatus("synced");
+      setTimeout(() => { suppressing = false; }, 200);
+    } else {
+      setSyncStatus("synced");
     }
-
-    function nextPayday(dayOfMonth) {
-      const now = new Date();
-      let d = new Date(now.getFullYear(), now.getMonth(), dayOfMonth);
-      if (d <= now) d = new Date(d.getFullYear(), d.getMonth() + 1, dayOfMonth);
-      return d;
-    }
-
-    function RingProgress({ percent, size = 120, stroke = 10, color = "#7bb8d4", bg = "#e8f4fa" }) {
-      const r = (size - stroke) / 2;
-      const circ = 2 * Math.PI * r;
-      const offset = circ - (Math.min(percent, 100) / 100) * circ;
-      return (
-        <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={bg} strokeWidth={stroke} />
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke}
-            strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
-            style={{ transition: "stroke-dashoffset 0.8s ease" }} />
-        </svg>
-      );
-    }
-
-    function Countdown() {
-      const [now, setNow] = useState(new Date());
-      useEffect(() => {
-        const t = setInterval(() => setNow(new Date()), 1000);
-        return () => clearInterval(t);
-      }, []);
-
-      const wed = new Date(WEDDING_DATE);
-      const diff = wed - now;
-      if (diff <= 0) return <div style={{ fontSize: 18, fontWeight: 700, color: "#a8d8ee", marginTop: 8 }}>The big day is here! 🎉</div>;
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const secs = Math.floor((diff % (1000 * 60)) / 1000);
-
-      return (
-        <div style={{ marginTop: 12 }}>
-          <div style={{ fontSize: 11, letterSpacing: 1.2, color: "#a8d8ee", textTransform: "uppercase", marginBottom: 6 }}>Countdown to the big day</div>
-          <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
-            {[["Days", days], ["Hrs", hours], ["Mins", mins], ["Secs", secs]].map(([label, val]) => (
-              <div key={label} style={{ background: "rgba(255,255,255,0.1)", borderRadius: 8, padding: "6px 10px", minWidth: 52, textAlign: "center" }}>
-                <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", lineHeight: 1 }}>{String(val).padStart(2, "0")}</div>
-                <div style={{ fontSize: 10, color: "#a8d8ee", marginTop: 2 }}>{label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
-    const DEFAULT_DATA = {
-      p1name: "Ollie", p2name: "Maddy", p1pay: "", p2pay: "",
-      p1payday: 26, p2payday: 14,
-      weddingDate: WEDDING_DATE, items: [], savings: ""
+  }, () => setSyncStatus("error"));
+ 
+  window.saveToFirebase = function() {
+    if (suppressing) return;
+    setSyncStatus("saving");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      set(dbRef, window.state)
+        .then(() => setSyncStatus("synced"))
+        .catch(() => setSyncStatus("error"));
+    }, 800);
+  };
+</script>
+ 
+<script>
+  const WEDDING = new Date("2026-10-24T00:00:00");
+  const CATEGORIES = ["Venue","Catering","Photography","Videography","Flowers","Dress","Suit / Menswear","Rings","Music / DJ / Band","Invitations","Hair & Makeup","Transport","Honeymoon","Cake","Decorations","Other"];
+ 
+  window.state = {
+    p1name:"Ollie", p2name:"Maddy", p1pay:"", p2pay:"",
+    p1payday:26, p2payday:14, savings:"", items:[]
+  };
+ 
+  function fmt(v){ return new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP",maximumFractionDigits:0}).format(v||0); }
+  function pad(n){ return String(n).padStart(2,"0"); }
+ 
+  function countPaydays(day) {
+    const now = new Date();
+    let d = new Date(now.getFullYear(), now.getMonth(), day);
+    if (d <= now) d = new Date(d.getFullYear(), d.getMonth()+1, day);
+    let count = 0;
+    while (d <= WEDDING) { count++; d = new Date(d.getFullYear(), d.getMonth()+1, day); }
+    return count;
+  }
+ 
+  function nextPayday(day) {
+    const now = new Date();
+    let d = new Date(now.getFullYear(), now.getMonth(), day);
+    if (d <= now) d = new Date(d.getFullYear(), d.getMonth()+1, day);
+    return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  }
+ 
+  // Countdown
+  setInterval(() => {
+    const diff = WEDDING - new Date();
+    if (diff <= 0) return;
+    document.getElementById("cd-days").textContent = pad(Math.floor(diff/86400000));
+    document.getElementById("cd-hrs").textContent = pad(Math.floor((diff%86400000)/3600000));
+    document.getElementById("cd-mins").textContent = pad(Math.floor((diff%3600000)/60000));
+    document.getElementById("cd-secs").textContent = pad(Math.floor((diff%60000)/1000));
+  }, 1000);
+ 
+  function saveSetting(key, val) {
+    window.state[key] = val;
+    window.saveToFirebase && window.saveToFirebase();
+  }
+ 
+  function populateSettings() {
+    const s = window.state;
+    document.getElementById("s-p1name").value = s.p1name||"";
+    document.getElementById("s-p2name").value = s.p2name||"";
+    document.getElementById("s-p1pay").value = s.p1pay||"";
+    document.getElementById("s-p2pay").value = s.p2pay||"";
+    document.getElementById("s-p1day").value = s.p1payday||26;
+    document.getElementById("s-p2day").value = s.p2payday||14;
+    document.getElementById("s-savings").value = s.savings||"";
+  }
+ 
+  function switchTab(name) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-"+name).classList.add("active");
+    const btns = document.querySelectorAll("nav button");
+    const idx = ["dashboard","costs","settings"].indexOf(name);
+    btns[idx].classList.add("active");
+  }
+ 
+  function toggleAddForm() {
+    const f = document.getElementById("add-form");
+    f.classList.toggle("hidden");
+  }
+ 
+  function updateCardRowStyle(rowId, cbId) {
+    const cb = document.getElementById(cbId);
+    const row = document.getElementById(rowId);
+    row.style.background = cb.checked ? "#fdecea" : "#f4f9fc";
+    row.style.border = "1px solid " + (cb.checked ? "#fbb" : "#d6eaf5");
+    row.querySelector("label").style.color = cb.checked ? "#c0392b" : "#555";
+  }
+ 
+  function addItem() {
+    const name = document.getElementById("new-name").value.trim();
+    const target = document.getElementById("new-target").value;
+    if (!name || !target) return;
+    const item = {
+      id: Date.now(),
+      name,
+      category: document.getElementById("new-cat").value,
+      target,
+      paid: document.getElementById("new-paid").value || "0",
+      onCard: document.getElementById("new-oncard").checked,
+      cardCleared: false
     };
-
-    function App() {
-      const [data, setData] = useState(DEFAULT_DATA);
-      const [newItem, setNewItem] = useState({ name: "", category: "Venue", target: "", paid: "", onCard: false, cardCleared: false });
-      const [adding, setAdding] = useState(false);
-      const [editingId, setEditingId] = useState(null);
-      const [tab, setTab] = useState("dashboard");
-      const [syncStatus, setSyncStatus] = useState("connecting");
-      const suppressSave = useRef(false);
-      const fbReady = useRef(false);
-
-      useEffect(() => {
-        const init = () => {
-          fbReady.current = true;
-          const fbRef = window.__fbRef;
-          const onValue = window.__fbOnValue;
-
-          onValue(fbRef, (snapshot) => {
-            const val = snapshot.val();
-            if (val) {
-              suppressSave.current = true;
-              setData(val);
-              setSyncStatus("synced");
-              setTimeout(() => { suppressSave.current = false; }, 100);
-            } else {
-              setSyncStatus("synced");
-            }
-          }, () => setSyncStatus("error"));
-        };
-
-        if (window.__fbReady) {
-          init();
-        } else {
-          window.addEventListener("fbready", init, { once: true });
-        }
-      }, []);
-
-      useEffect(() => {
-        if (!fbReady.current || suppressSave.current) return;
-        setSyncStatus("saving");
-        const t = setTimeout(() => {
-          window.__fbSet(window.__fbRef, data)
-            .then(() => setSyncStatus("synced"))
-            .catch(() => setSyncStatus("error"));
-        }, 800);
-        return () => clearTimeout(t);
-      }, [data]);
-
-      const update = (patch) => setData(d => ({ ...d, ...patch }));
-
-      const totalTarget = data.items.reduce((s, i) => s + (parseFloat(i.target) || 0), 0);
-      const totalPaid = data.items.reduce((s, i) => s + (parseFloat(i.paid) || 0), 0);
-      const remaining = Math.max(0, totalTarget - totalPaid - (parseFloat(data.savings) || 0));
-      const progress = totalTarget > 0 ? Math.round(((totalPaid + (parseFloat(data.savings) || 0)) / totalTarget) * 100) : 0;
-
-      const monthsLeft = (() => {
-        const now = new Date();
-        const wed = new Date(WEDDING_DATE);
-        const m = (wed.getFullYear() - now.getFullYear()) * 12 + (wed.getMonth() - now.getMonth());
-        return Math.max(0, m);
-      })();
-
-      const monthlyNeeded = monthsLeft > 0 ? Math.ceil(remaining / monthsLeft) : remaining;
-      const combinedPay = (parseFloat(data.p1pay) || 0) + (parseFloat(data.p2pay) || 0);
-      const payPercent = combinedPay > 0 ? Math.round((monthlyNeeded / combinedPay) * 100) : 0;
-
-      const p1Paydays = countPaydays(data.p1payday || 26, WEDDING_DATE);
-      const p2Paydays = countPaydays(data.p2payday || 14, WEDDING_DATE);
-      const neededPerPaycheck = p1Paydays + p2Paydays > 0 ? Math.ceil(remaining / (p1Paydays + p2Paydays)) : 0;
-      const p1Next = nextPayday(data.p1payday || 26);
-      const p2Next = nextPayday(data.p2payday || 14);
-
-      const cardItems = data.items.filter(i => i.onCard);
-      const cardTotal = cardItems.reduce((s, i) => s + (parseFloat(i.target) || 0), 0);
-      const cardCleared = cardItems.filter(i => i.cardCleared).reduce((s, i) => s + (parseFloat(i.target) || 0), 0);
-      const cardOwed = cardTotal - cardCleared;
-
-      const addItem = () => {
-        if (!newItem.name || !newItem.target) return;
-        setData(d => ({ ...d, items: [...d.items, { ...newItem, id: Date.now() }] }));
-        setNewItem({ name: "", category: "Venue", target: "", paid: "", onCard: false, cardCleared: false });
-        setAdding(false);
-      };
-
-      const removeItem = (id) => setData(d => ({ ...d, items: d.items.filter(i => i.id !== id) }));
-      const updateItem = (id, patch) => setData(d => ({ ...d, items: d.items.map(i => i.id === id ? { ...i, ...patch } : i) }));
-
-      const byCategory = CATEGORIES.map(cat => ({
-        cat,
-        total: data.items.filter(i => i.category === cat).reduce((s, i) => s + (parseFloat(i.target) || 0), 0),
-        paid: data.items.filter(i => i.category === cat).reduce((s, i) => s + (parseFloat(i.paid) || 0), 0),
-        items: data.items.filter(i => i.category === cat),
-      })).filter(g => g.items.length > 0);
-
-      const syncColor = syncStatus === "synced" ? "#4caf50" : syncStatus === "saving" ? "#f9a825" : syncStatus === "error" ? "#c0392b" : "#aaa";
-      const syncText = syncStatus === "synced" ? "Synced" : syncStatus === "saving" ? "Saving..." : syncStatus === "error" ? "Sync error" : "Connecting...";
-
-      const s = {
-        app: { minHeight: "100vh", background: "#f4f9fc", fontFamily: "'Cormorant Garamond', Georgia, serif", color: "#1a2e3b", paddingBottom: 80 },
-        header: { background: "linear-gradient(135deg, #1a3a4f 0%, #2d6a8a 100%)", color: "#eaf5fb", padding: "28px 20px 20px", textAlign: "center", position: "relative", overflow: "hidden" },
-        nav: { display: "flex", background: "#fff", borderBottom: "1px solid #d6eaf5", position: "sticky", top: 0, zIndex: 10 },
-        navBtn: (active) => ({ flex: 1, padding: "12px 4px", border: "none", background: "none", fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 13, fontWeight: active ? 700 : 400, color: active ? "#2d6a8a" : "#888", borderBottom: active ? "2px solid #7bb8d4" : "2px solid transparent", cursor: "pointer", letterSpacing: 0.5 }),
-        card: { background: "#fff", borderRadius: 12, padding: "16px", margin: "12px 14px", boxShadow: "0 2px 12px rgba(26,58,79,0.07)", border: "1px solid #e0f0f8" },
-        label: { fontSize: 11, letterSpacing: 1.2, color: "#888", textTransform: "uppercase", marginBottom: 4 },
-        input: { width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #d6eaf5", fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 15, background: "#f4f9fc", color: "#1a2e3b", boxSizing: "border-box" },
-        btn: (v = "primary") => ({ padding: "10px 20px", borderRadius: 8, border: "none", cursor: "pointer", fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 14, fontWeight: 700, letterSpacing: 0.5, background: v === "primary" ? "#1a3a4f" : v === "gold" ? "#7bb8d4" : "#e0f0f8", color: v === "primary" ? "#eaf5fb" : v === "gold" ? "#fff" : "#1a2e3b" }),
-        row: { display: "flex", gap: 10, marginBottom: 10 },
-        ringWrap: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative" },
-        ringLabel: { position: "absolute", textAlign: "center" },
-        pill: (color) => ({ display: "inline-block", padding: "2px 8px", borderRadius: 20, fontSize: 11, fontWeight: 700, letterSpacing: 0.5, background: color === "green" ? "#e8f5e9" : color === "gold" ? "#e0f4fb" : "#e0f0f8", color: color === "green" ? "#2e7d32" : color === "gold" ? "#2d6a8a" : "#888" }),
-        select: { width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #d6eaf5", fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 15, background: "#f4f9fc", color: "#1a2e3b" }
-      };
-
-      return (
-        <div style={s.app}>
-          <div style={s.header}>
-            <div style={{ fontSize: 22, marginBottom: 4 }}>💍</div>
-            <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: 1, margin: 0 }}>Ollie & Maddy 💜</h1>
-            <p style={{ fontSize: 13, opacity: 0.7, marginTop: 4, fontStyle: "italic" }}>24th October 2026</p>
-            <Countdown />
-            <div style={{ marginTop: 10, fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
-              <span className="sync-dot" style={{ background: syncColor }}></span>
-              <span style={{ color: "#a8d8ee", opacity: 0.8 }}>{syncText}</span>
-            </div>
+    window.state.items = [...(window.state.items||[]), item];
+    window.saveToFirebase && window.saveToFirebase();
+    document.getElementById("new-name").value = "";
+    document.getElementById("new-target").value = "";
+    document.getElementById("new-paid").value = "";
+    document.getElementById("new-oncard").checked = false;
+    updateCardRowStyle("new-card-row","new-oncard");
+    document.getElementById("add-form").classList.add("hidden");
+    render();
+  }
+ 
+  function deleteItem(id) {
+    window.state.items = window.state.items.filter(i => i.id != id);
+    window.saveToFirebase && window.saveToFirebase();
+    render();
+  }
+ 
+  function toggleCardCleared(id) {
+    window.state.items = window.state.items.map(i => i.id == id ? {...i, cardCleared: !i.cardCleared} : i);
+    window.saveToFirebase && window.saveToFirebase();
+    render();
+  }
+ 
+  function saveItemField(id, field, val) {
+    window.state.items = window.state.items.map(i => i.id == id ? {...i, [field]: val} : i);
+    window.saveToFirebase && window.saveToFirebase();
+    render();
+  }
+ 
+  function render() {
+    const s = window.state;
+    const items = s.items || [];
+    const totalTarget = items.reduce((a,i) => a+(parseFloat(i.target)||0), 0);
+    const totalPaid = items.reduce((a,i) => a+(parseFloat(i.paid)||0), 0);
+    const savings = parseFloat(s.savings)||0;
+    const remaining = Math.max(0, totalTarget - totalPaid - savings);
+    const progress = totalTarget > 0 ? Math.round(((totalPaid+savings)/totalTarget)*100) : 0;
+    const now = new Date();
+    const wed = WEDDING;
+    const monthsLeft = Math.max(0, (wed.getFullYear()-now.getFullYear())*12+(wed.getMonth()-now.getMonth()));
+    const monthlyNeeded = monthsLeft > 0 ? Math.ceil(remaining/monthsLeft) : remaining;
+    const p1pay = parseFloat(s.p1pay)||0;
+    const p2pay = parseFloat(s.p2pay)||0;
+    const combined = p1pay + p2pay;
+    const payPct = combined > 0 ? Math.round((monthlyNeeded/combined)*100) : 0;
+    const p1days = countPaydays(s.p1payday||26);
+    const p2days = countPaydays(s.p2payday||14);
+    const perPaycheck = (p1days+p2days) > 0 ? Math.ceil(remaining/(p1days+p2days)) : 0;
+    const cardItems = items.filter(i => i.onCard);
+    const cardTotal = cardItems.reduce((a,i) => a+(parseFloat(i.target)||0), 0);
+    const cardClearedAmt = cardItems.filter(i => i.cardCleared).reduce((a,i) => a+(parseFloat(i.target)||0), 0);
+    const cardOwed = cardTotal - cardClearedAmt;
+ 
+    // Progress ring
+    const circ = 370.7;
+    document.getElementById("progress-ring").setAttribute("stroke-dashoffset", circ - (Math.min(progress,100)/100)*circ);
+    document.getElementById("progress-pct").textContent = progress+"%";
+    document.getElementById("stat-total").textContent = fmt(totalTarget);
+    document.getElementById("stat-saved").textContent = fmt(totalPaid+savings);
+    document.getElementById("stat-needed").textContent = fmt(remaining);
+ 
+    // Monthly
+    document.getElementById("monthly-target").textContent = fmt(monthlyNeeded);
+    document.getElementById("months-left-text").textContent = monthsLeft+" months until the big day";
+    document.getElementById("pay-pct-text").innerHTML = combined > 0 ? `That's <span style="color:#a8d8ee;font-weight:700">${payPct}%</span> of your combined take-home of ${fmt(combined)}` : "";
+ 
+    // Split
+    document.getElementById("split-p1-name").textContent = s.p1name||"Ollie";
+    document.getElementById("split-p2-name").textContent = s.p2name||"Maddy";
+    document.getElementById("split-p1").textContent = fmt(monthlyNeeded/2);
+    document.getElementById("split-p2").textContent = fmt(monthlyNeeded/2);
+    document.getElementById("split-card").style.display = combined > 0 ? "" : "none";
+ 
+    // Payday
+    document.getElementById("pay1-name").textContent = s.p1name||"Ollie";
+    document.getElementById("pay2-name").textContent = s.p2name||"Maddy";
+    document.getElementById("pay1-count").textContent = p1days;
+    document.getElementById("pay2-count").textContent = p2days;
+    document.getElementById("pay1-next").textContent = "Next: "+nextPayday(s.p1payday||26);
+    document.getElementById("pay2-next").textContent = "Next: "+nextPayday(s.p2payday||14);
+    document.getElementById("total-paychecks").textContent = p1days+p2days;
+    document.getElementById("payday-needed").textContent = fmt(remaining);
+    document.getElementById("per-paycheck").textContent = fmt(perPaycheck);
+    document.getElementById("payday-card").style.display = combined > 0 ? "" : "none";
+ 
+    // Credit card
+    document.getElementById("card-status-pill").textContent = cardOwed > 0 ? fmt(cardOwed)+" outstanding" : "All cleared";
+    document.getElementById("card-status-pill").className = "pill "+(cardOwed > 0 ? "red" : "green");
+    document.getElementById("card-empty").style.display = cardItems.length === 0 ? "" : "none";
+    document.getElementById("card-totals").classList.toggle("hidden", cardItems.length === 0);
+    document.getElementById("card-total-val").textContent = fmt(cardTotal);
+    document.getElementById("card-cleared-val").textContent = fmt(cardClearedAmt);
+    document.getElementById("card-owed-val").textContent = fmt(cardOwed);
+ 
+    const cardEl = document.getElementById("card-items");
+    cardEl.innerHTML = "";
+    cardItems.forEach(item => {
+      const d = document.createElement("div");
+      d.className = "card-item";
+      d.innerHTML = `
+        <div><div style="font-size:14px;font-weight:600">${item.name}</div><div style="font-size:11px;color:#aaa">${item.category}</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="text-align:right">
+            <div style="font-size:14px;font-weight:700">${fmt(item.target)}</div>
+            <div style="font-size:11px;color:${item.cardCleared?"#2e7d32":"#c0392b"}">${item.cardCleared?"Cleared":"Outstanding"}</div>
           </div>
-
-          <nav style={s.nav}>
-            {["dashboard", "costs", "settings"].map(t => (
-              <button key={t} style={s.navBtn(tab === t)} onClick={() => setTab(t)}>
-                {t.charAt(0).toUpperCase() + t.slice(1)}
-              </button>
-            ))}
-          </nav>
-
-          {tab === "dashboard" && (
-            <div>
-              <div style={{ ...s.card, textAlign: "center" }}>
-                <div style={s.label}>Overall Progress</div>
-                <div style={{ display: "flex", justifyContent: "center", margin: "8px 0" }}>
-                  <div style={s.ringWrap}>
-                    <RingProgress percent={progress} size={130} stroke={12} />
-                    <div style={s.ringLabel}>
-                      <div style={{ fontSize: 26, fontWeight: 700, color: "#2d6a8a" }}>{progress}%</div>
-                      <div style={{ fontSize: 10, color: "#888" }}>saved</div>
-                    </div>
-                  </div>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-around", marginTop: 8 }}>
-                  <div><div style={s.label}>Total Budget</div><div style={{ fontSize: 18, fontWeight: 700 }}>{formatCurrency(totalTarget)}</div></div>
-                  <div><div style={s.label}>Saved So Far</div><div style={{ fontSize: 18, fontWeight: 700, color: "#2e7d32" }}>{formatCurrency(totalPaid + (parseFloat(data.savings) || 0))}</div></div>
-                  <div><div style={s.label}>Still Needed</div><div style={{ fontSize: 18, fontWeight: 700, color: "#7bb8d4" }}>{formatCurrency(remaining)}</div></div>
-                </div>
-              </div>
-
-              <div style={{ ...s.card, background: "linear-gradient(135deg, #1a3a4f, #2d6a8a)", color: "#eaf5fb" }}>
-                <div style={{ ...s.label, color: "#a8d8ee" }}>Monthly Savings Target</div>
-                <div style={{ fontSize: 42, fontWeight: 700, color: "#a8d8ee", lineHeight: 1 }}>{formatCurrency(monthlyNeeded)}</div>
-                <div style={{ fontSize: 13, opacity: 0.7, marginTop: 4 }}>{monthsLeft} months until the big day</div>
-                {combinedPay > 0 && (
-                  <div style={{ marginTop: 8, fontSize: 13, opacity: 0.9 }}>
-                    That's <span style={{ color: "#a8d8ee", fontWeight: 700 }}>{payPercent}%</span> of your combined monthly take-home of {formatCurrency(combinedPay)}
-                  </div>
-                )}
-              </div>
-
-              {combinedPay > 0 && (
-                <div style={s.card}>
-                  <div style={s.label}>Split by Person</div>
-                  <div style={s.row}>
-                    <div style={{ flex: 1, textAlign: "center" }}>
-                      <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{data.p1name}</div>
-                      <div style={{ fontSize: 20, fontWeight: 700 }}>{formatCurrency(monthlyNeeded / 2)}</div>
-                      <div style={{ fontSize: 11, color: "#aaa" }}>/ month</div>
-                    </div>
-                    <div style={{ width: 1, background: "#e0f0f8" }} />
-                    <div style={{ flex: 1, textAlign: "center" }}>
-                      <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{data.p2name}</div>
-                      <div style={{ fontSize: 20, fontWeight: 700 }}>{formatCurrency(monthlyNeeded / 2)}</div>
-                      <div style={{ fontSize: 11, color: "#aaa" }}>/ month</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {combinedPay > 0 && (
-                <div style={{ ...s.card, border: "1px solid #c8e6f5" }}>
-                  <div style={{ ...s.label, color: "#2d6a8a" }}>Payday Savings Planner</div>
-                  <div style={{ fontSize: 13, color: "#555", marginBottom: 12 }}>Based on your actual paydays between now and the wedding.</div>
-                  <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-                    <div style={{ flex: 1, background: "#eaf5fb", borderRadius: 10, padding: 12, textAlign: "center" }}>
-                      <div style={{ fontSize: 11, color: "#2d6a8a", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>{data.p1name}</div>
-                      <div style={{ fontSize: 20, fontWeight: 700, color: "#1a3a4f" }}>{p1Paydays}</div>
-                      <div style={{ fontSize: 11, color: "#888" }}>paydays left</div>
-                      <div style={{ fontSize: 12, color: "#2d6a8a", marginTop: 4 }}>Next: {p1Next.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div>
-                    </div>
-                    <div style={{ flex: 1, background: "#eaf5fb", borderRadius: 10, padding: 12, textAlign: "center" }}>
-                      <div style={{ fontSize: 11, color: "#2d6a8a", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>{data.p2name}</div>
-                      <div style={{ fontSize: 20, fontWeight: 700, color: "#1a3a4f" }}>{p2Paydays}</div>
-                      <div style={{ fontSize: 11, color: "#888" }}>paydays left</div>
-                      <div style={{ fontSize: 12, color: "#2d6a8a", marginTop: 4 }}>Next: {p2Next.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div>
-                    </div>
-                  </div>
-                  <div style={{ background: "#f4f9fc", borderRadius: 10, padding: 12 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                      <span style={{ fontSize: 13, color: "#555" }}>Total paychecks remaining</span>
-                      <span style={{ fontSize: 13, fontWeight: 700 }}>{p1Paydays + p2Paydays}</span>
-                    </div>
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                      <span style={{ fontSize: 13, color: "#555" }}>Still needed</span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: "#7bb8d4" }}>{formatCurrency(remaining)}</span>
-                    </div>
-                    <div style={{ height: 1, background: "#e0f0f8", margin: "8px 0" }} />
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ fontSize: 14, color: "#1a3a4f", fontWeight: 600 }}>Save per paycheck</span>
-                      <span style={{ fontSize: 18, fontWeight: 700, color: "#2d6a8a" }}>{formatCurrency(neededPerPaycheck)}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div style={{ ...s.card, border: "1px solid #ffd6d6" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                  <div style={{ ...s.label, color: "#c0392b" }}>On the Credit Card</div>
-                  <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 20, background: cardOwed > 0 ? "#fdecea" : "#e8f5e9", color: cardOwed > 0 ? "#c0392b" : "#2e7d32" }}>
-                    {cardOwed > 0 ? `${formatCurrency(cardOwed)} outstanding` : "All cleared"}
-                  </span>
-                </div>
-                {cardItems.length === 0 ? (
-                  <div style={{ fontSize: 13, color: "#aaa", textAlign: "center", padding: "8px 0" }}>No items marked as paid by card yet.</div>
-                ) : (
-                  <>
-                    {cardItems.map(item => (
-                      <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 10, marginBottom: 10, borderBottom: "1px solid #fdecea" }}>
-                        <div>
-                          <div style={{ fontSize: 14, fontWeight: 600 }}>{item.name}</div>
-                          <div style={{ fontSize: 11, color: "#aaa" }}>{item.category}</div>
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <div style={{ textAlign: "right" }}>
-                            <div style={{ fontSize: 14, fontWeight: 700 }}>{formatCurrency(item.target)}</div>
-                            <div style={{ fontSize: 11, color: item.cardCleared ? "#2e7d32" : "#c0392b" }}>{item.cardCleared ? "Cleared" : "Outstanding"}</div>
-                          </div>
-                          <button onClick={() => updateItem(item.id, { cardCleared: !item.cardCleared })}
-                            style={{ width: 28, height: 28, borderRadius: "50%", border: "none", cursor: "pointer", background: item.cardCleared ? "#e8f5e9" : "#fdecea", color: item.cardCleared ? "#2e7d32" : "#c0392b", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            {item.cardCleared ? "✓" : "○"}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                    <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 4, fontSize: 13 }}><span style={{ color: "#888" }}>Total charged to card</span><span style={{ fontWeight: 700 }}>{formatCurrency(cardTotal)}</span></div>
-                    <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 4, fontSize: 13 }}><span style={{ color: "#2e7d32" }}>Cleared</span><span style={{ fontWeight: 700, color: "#2e7d32" }}>{formatCurrency(cardCleared)}</span></div>
-                    <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 4, fontSize: 13 }}><span style={{ color: "#c0392b" }}>Still owed</span><span style={{ fontWeight: 700, color: "#c0392b" }}>{formatCurrency(cardOwed)}</span></div>
-                  </>
-                )}
-              </div>
-
-              {byCategory.length > 0 && (
-                <div style={s.card}>
-                  <div style={s.label}>Cost Breakdown</div>
-                  {byCategory.map(g => {
-                    const pct = g.total > 0 ? Math.round((g.paid / g.total) * 100) : 0;
-                    return (
-                      <div key={g.cat} style={{ marginBottom: 10 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                          <span style={{ fontSize: 14 }}>{g.cat}</span>
-                          <span style={{ fontSize: 13, fontWeight: 700 }}>{formatCurrency(g.total)}</span>
-                        </div>
-                        <div style={{ height: 6, background: "#e0f0f8", borderRadius: 3, overflow: "hidden" }}>
-                          <div style={{ height: "100%", width: `${pct}%`, background: "#7bb8d4", borderRadius: 3, transition: "width 0.5s ease" }} />
-                        </div>
-                        <div style={{ fontSize: 11, color: "#aaa", marginTop: 2 }}>{formatCurrency(g.paid)} paid</div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
-
-          {tab === "costs" && (
-            <div>
-              <div style={s.card}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                  <div style={s.label}>Wedding Costs</div>
-                  <button style={s.btn("gold")} onClick={() => setAdding(!adding)}>+ Add</button>
-                </div>
-                {adding && (
-                  <div style={{ background: "#f4f9fc", borderRadius: 10, padding: 14, marginBottom: 14 }}>
-                    <div style={{ marginBottom: 8 }}>
-                      <input style={s.input} placeholder="Item name (e.g. Venue deposit)" value={newItem.name}
-                        onChange={e => setNewItem(p => ({ ...p, name: e.target.value }))} />
-                    </div>
-                    <div style={{ marginBottom: 8 }}>
-                      <select style={s.select} value={newItem.category} onChange={e => setNewItem(p => ({ ...p, category: e.target.value }))}>
-                        {CATEGORIES.map(c => <option key={c}>{c}</option>)}
-                      </select>
-                    </div>
-                    <div style={s.row}>
-                      <input style={s.input} placeholder="Total cost (£)" type="number" value={newItem.target}
-                        onChange={e => setNewItem(p => ({ ...p, target: e.target.value }))} />
-                      <input style={s.input} placeholder="Paid so far (£)" type="number" value={newItem.paid}
-                        onChange={e => setNewItem(p => ({ ...p, paid: e.target.value }))} />
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, padding: "8px 12px", background: newItem.onCard ? "#fdecea" : "#f4f9fc", borderRadius: 8, border: `1px solid ${newItem.onCard ? "#fbb" : "#d6eaf5"}` }}>
-                      <input type="checkbox" id="newOnCard" checked={newItem.onCard}
-                        onChange={e => setNewItem(p => ({ ...p, onCard: e.target.checked }))}
-                        style={{ width: 16, height: 16, cursor: "pointer" }} />
-                      <label htmlFor="newOnCard" style={{ fontSize: 14, cursor: "pointer", color: newItem.onCard ? "#c0392b" : "#555" }}>
-                        💳 Paid by credit card
-                      </label>
-                    </div>
-                    <div style={s.row}>
-                      <button style={{ ...s.btn("primary"), flex: 1 }} onClick={addItem}>Save</button>
-                      <button style={{ ...s.btn(), flex: 1 }} onClick={() => setAdding(false)}>Cancel</button>
-                    </div>
-                  </div>
-                )}
-                {data.items.length === 0 && !adding && (
-                  <div style={{ textAlign: "center", padding: "20px 0", color: "#aaa", fontSize: 14 }}>No costs added yet. Hit the button above to start.</div>
-                )}
-                {data.items.map(item => {
-                  const pct = parseFloat(item.target) > 0 ? Math.round(((parseFloat(item.paid) || 0) / parseFloat(item.target)) * 100) : 0;
-                  const done = pct >= 100;
-                  return editingId === item.id ? (
-                    <div key={item.id} style={{ background: "#f4f9fc", borderRadius: 10, padding: 14, marginBottom: 10 }}>
-                      <input style={{ ...s.input, marginBottom: 8 }} value={item.name} onChange={e => updateItem(item.id, { name: e.target.value })} />
-                      <select style={{ ...s.select, marginBottom: 8 }} value={item.category} onChange={e => updateItem(item.id, { category: e.target.value })}>
-                        {CATEGORIES.map(c => <option key={c}>{c}</option>)}
-                      </select>
-                      <div style={s.row}>
-                        <input style={s.input} type="number" value={item.target} placeholder="Total (£)" onChange={e => updateItem(item.id, { target: e.target.value })} />
-                        <input style={s.input} type="number" value={item.paid} placeholder="Paid (£)" onChange={e => updateItem(item.id, { paid: e.target.value })} />
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, padding: "8px 12px", background: item.onCard ? "#fdecea" : "#f4f9fc", borderRadius: 8, border: `1px solid ${item.onCard ? "#fbb" : "#d6eaf5"}` }}>
-                        <input type="checkbox" id={`card_${item.id}`} checked={!!item.onCard}
-                          onChange={e => updateItem(item.id, { onCard: e.target.checked, cardCleared: e.target.checked ? item.cardCleared : false })}
-                          style={{ width: 16, height: 16, cursor: "pointer" }} />
-                        <label htmlFor={`card_${item.id}`} style={{ fontSize: 14, cursor: "pointer", color: item.onCard ? "#c0392b" : "#555" }}>💳 Paid by credit card</label>
-                      </div>
-                      {item.onCard && (
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, padding: "8px 12px", background: item.cardCleared ? "#e8f5e9" : "#fff8f0", borderRadius: 8, border: `1px solid ${item.cardCleared ? "#b2dfdb" : "#ffd6a5"}` }}>
-                          <input type="checkbox" id={`cleared_${item.id}`} checked={!!item.cardCleared}
-                            onChange={e => updateItem(item.id, { cardCleared: e.target.checked })}
-                            style={{ width: 16, height: 16, cursor: "pointer" }} />
-                          <label htmlFor={`cleared_${item.id}`} style={{ fontSize: 14, cursor: "pointer", color: item.cardCleared ? "#2e7d32" : "#e67e22" }}>
-                            {item.cardCleared ? "✓ Card balance cleared" : "Card balance still outstanding"}
-                          </label>
-                        </div>
-                      )}
-                      <div style={s.row}>
-                        <button style={{ ...s.btn("gold"), flex: 1 }} onClick={() => setEditingId(null)}>Done</button>
-                        <button style={{ ...s.btn(), flex: 1, color: "#c00" }} onClick={() => { removeItem(item.id); setEditingId(null); }}>Delete</button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div key={item.id} style={{ borderBottom: "1px solid #e0f0f8", paddingBottom: 12, marginBottom: 12, cursor: "pointer" }}
-                      onClick={() => setEditingId(item.id)}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div>
-                          <div style={{ fontSize: 15, fontWeight: 600 }}>{item.name}</div>
-                          <div style={{ fontSize: 11, color: "#aaa" }}>{item.category}</div>
-                        </div>
-                        <div style={{ textAlign: "right" }}>
-                          <div style={{ fontSize: 15, fontWeight: 700 }}>{formatCurrency(item.target)}</div>
-                          <div style={{ display: "flex", gap: 4, justifyContent: "flex-end", flexWrap: "wrap" }}>
-                            <span style={s.pill(done ? "green" : "gold")}>{pct}% paid</span>
-                            {item.onCard && (
-                              <span style={{ ...s.pill(""), background: item.cardCleared ? "#e8f5e9" : "#fdecea", color: item.cardCleared ? "#2e7d32" : "#c0392b" }}>
-                                💳 {item.cardCleared ? "cleared" : "on card"}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{ height: 5, background: "#e0f0f8", borderRadius: 3, marginTop: 8, overflow: "hidden" }}>
-                        <div style={{ height: "100%", width: `${Math.min(pct, 100)}%`, background: done ? "#4caf50" : "#7bb8d4", borderRadius: 3 }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {tab === "settings" && (
-            <div>
-              <div style={s.card}>
-                <div style={s.label}>Names</div>
-                <div style={s.row}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>Person 1</div>
-                    <input style={s.input} value={data.p1name} onChange={e => update({ p1name: e.target.value })} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>Person 2</div>
-                    <input style={s.input} value={data.p2name} onChange={e => update({ p2name: e.target.value })} />
-                  </div>
-                </div>
-              </div>
-              <div style={s.card}>
-                <div style={s.label}>Monthly Take-Home Pay</div>
-                <div style={s.row}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{data.p1name} (£)</div>
-                    <input style={s.input} type="number" placeholder="e.g. 2400" value={data.p1pay} onChange={e => update({ p1pay: e.target.value })} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{data.p2name} (£)</div>
-                    <input style={s.input} type="number" placeholder="e.g. 2000" value={data.p2pay} onChange={e => update({ p2pay: e.target.value })} />
-                  </div>
-                </div>
-                {combinedPay > 0 && (
-                  <div style={{ fontSize: 13, color: "#888", marginTop: 4 }}>Combined take-home: <strong>{formatCurrency(combinedPay)}</strong> / month</div>
-                )}
-              </div>
-              <div style={s.card}>
-                <div style={s.label}>Pay Dates</div>
-                <div style={{ fontSize: 12, color: "#888", marginBottom: 10 }}>Which day of the month does each of you get paid?</div>
-                <div style={s.row}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{data.p1name} payday</div>
-                    <input style={s.input} type="number" min="1" max="31" placeholder="e.g. 26" value={data.p1payday}
-                      onChange={e => update({ p1payday: parseInt(e.target.value) || 26 })} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{data.p2name} payday</div>
-                    <input style={s.input} type="number" min="1" max="31" placeholder="e.g. 14" value={data.p2payday}
-                      onChange={e => update({ p2payday: parseInt(e.target.value) || 14 })} />
-                  </div>
-                </div>
-                <div style={{ fontSize: 12, color: "#aaa" }}>{data.p1name} paid on the {data.p1payday || 26}th · {data.p2name} paid on the {data.p2payday || 14}th</div>
-              </div>
-              <div style={s.card}>
-                <div style={s.label}>Existing Savings Already Set Aside (£)</div>
-                <input style={s.input} type="number" placeholder="e.g. 2000" value={data.savings} onChange={e => update({ savings: e.target.value })} />
-                <div style={{ fontSize: 12, color: "#aaa", marginTop: 6 }}>Any money already saved for the wedding, separate from individual item payments.</div>
-              </div>
-            </div>
-          )}
+          <button class="circle-btn" onclick="toggleCardCleared(${item.id})"
+            style="background:${item.cardCleared?"#e8f5e9":"#fdecea"};color:${item.cardCleared?"#2e7d32":"#c0392b"}">
+            ${item.cardCleared?"✓":"○"}
+          </button>
+        </div>`;
+      cardEl.appendChild(d);
+    });
+ 
+    // Breakdown
+    const bk = document.getElementById("breakdown-items");
+    bk.innerHTML = "";
+    let hasBreakdown = false;
+    CATEGORIES.forEach(cat => {
+      const catItems = items.filter(i => i.category===cat);
+      if (!catItems.length) return;
+      hasBreakdown = true;
+      const total = catItems.reduce((a,i)=>a+(parseFloat(i.target)||0),0);
+      const paid = catItems.reduce((a,i)=>a+(parseFloat(i.paid)||0),0);
+      const pct = total > 0 ? Math.round((paid/total)*100) : 0;
+      const d = document.createElement("div");
+      d.style.marginBottom = "10px";
+      d.innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+          <span style="font-size:14px">${cat}</span><span style="font-size:13px;font-weight:700">${fmt(total)}</span>
         </div>
-      );
-    }
-
-    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-  </script>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:#7bb8d4"></div></div>
+        <div style="font-size:11px;color:#aaa;margin-top:2px">${fmt(paid)} paid</div>`;
+      bk.appendChild(d);
+    });
+    document.getElementById("breakdown-card").style.display = hasBreakdown ? "" : "none";
+ 
+    // Items list
+    const list = document.getElementById("items-list");
+    list.innerHTML = "";
+    document.getElementById("items-empty").style.display = items.length === 0 ? "" : "none";
+    items.forEach(item => {
+      const pct = parseFloat(item.target) > 0 ? Math.round(((parseFloat(item.paid)||0)/parseFloat(item.target))*100) : 0;
+      const done = pct >= 100;
+      const d = document.createElement("div");
+      d.className = "edit-box mb10";
+      d.innerHTML = `
+        <input style="margin-bottom:8px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:'Cormorant Garamond',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b;box-sizing:border-box" value="${item.name}" onchange="saveItemField(${item.id},'name',this.value)"/>
+        <select style="margin-bottom:8px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:'Cormorant Garamond',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b" onchange="saveItemField(${item.id},'category',this.value)">
+          ${CATEGORIES.map(c=>`<option${c===item.category?" selected":""}>${c}</option>`).join("")}
+        </select>
+        <div class="row">
+          <input type="number" value="${item.target}" placeholder="Total (£)" onchange="saveItemField(${item.id},'target',this.value)" style="padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:'Cormorant Garamond',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b"/>
+          <input type="number" value="${item.paid}" placeholder="Paid (£)" onchange="saveItemField(${item.id},'paid',this.value)" style="padding:10px 12px;border-radius:8px;border:1px solid #d6eaf5;font-family:'Cormorant Garamond',Georgia,serif;font-size:15px;background:#f4f9fc;color:#1a2e3b"/>
+        </div>
+        <div class="check-row mb10" style="background:${item.onCard?"#fdecea":"#f4f9fc"};border:1px solid ${item.onCard?"#fbb":"#d6eaf5"}">
+          <input type="checkbox" id="oc_${item.id}" ${item.onCard?"checked":""} onchange="saveItemField(${item.id},'onCard',this.checked)"/>
+          <label for="oc_${item.id}" style="color:${item.onCard?"#c0392b":"#555"}">💳 Paid by credit card</label>
+        </div>
+        ${item.onCard?`<div class="check-row mb10" style="background:${item.cardCleared?"#e8f5e9":"#fff8f0"};border:1px solid ${item.cardCleared?"#b2dfdb":"#ffd6a5"}">
+          <input type="checkbox" id="cc_${item.id}" ${item.cardCleared?"checked":""} onchange="saveItemField(${item.id},'cardCleared',this.checked)"/>
+          <label for="cc_${item.id}" style="color:${item.cardCleared?"#2e7d32":"#e67e22"}">${item.cardCleared?"✓ Card balance cleared":"Card balance still outstanding"}</label>
+        </div>`:""}
+        <div style="font-size:11px;color:#aaa;margin-bottom:8px">${pct}% paid${item.onCard?" · 💳 "+(item.cardCleared?"cleared":"on card"):""}</div>
+        <div class="progress-bar mb10"><div class="progress-fill" style="width:${Math.min(pct,100)}%;background:${done?"#4caf50":"#7bb8d4"}"></div></div>
+        <div class="row">
+          <button class="btn ghost" style="flex:1" onclick="deleteItem(${item.id})">🗑 Delete</button>
+        </div>`;
+      list.appendChild(d);
+    });
+ 
+    // Settings labels
+    document.getElementById("s-p1pay-label").textContent = (s.p1name||"Ollie")+" (£)";
+    document.getElementById("s-p2pay-label").textContent = (s.p2name||"Maddy")+" (£)";
+    document.getElementById("s-p1day-label").textContent = (s.p1name||"Ollie")+" payday";
+    document.getElementById("s-p2day-label").textContent = (s.p2name||"Maddy")+" payday";
+    document.getElementById("combined-pay-text").textContent = combined > 0 ? "Combined take-home: "+fmt(combined)+" / month" : "";
+    document.getElementById("payday-summary").textContent = `${s.p1name||"Ollie"} paid on the ${s.p1payday||26}th · ${s.p2name||"Maddy"} paid on the ${s.p2payday||14}th`;
+  }
+ 
+  populateSettings();
+  render();
+</script>
 </body>
 </html>
