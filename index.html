@@ -421,7 +421,8 @@
     var monthlyNeeded = monthsLeft > 0 ? Math.ceil(remaining/monthsLeft) : remaining;
     var p1pay = parseFloat(s.p1pay)||0;
     var p2pay = parseFloat(s.p2pay)||0;
-    var combined = p1pay + p2pay;
+    var p2commission = parseFloat(s.p2commission)||0;
+    var combined = p1pay + p2pay + p2commission;
     var payPct = combined > 0 ? Math.round((monthlyNeeded/combined)*100) : 0;
     var p1days = countPaydays(s.p1payday||26);
     var p2days = countPaydays(s.p2payday||14);
@@ -447,7 +448,6 @@
     // Split
     var p1save = parseFloat(s.p1savepermonth)||0;
     var p2save = parseFloat(s.p2savepermonth)||0;
-    var p2commission = parseFloat(s.p2commission)||0;
     var totalMonthlyCommit = p1save + p2save;
 
     document.getElementById("split-p1-name").textContent = s.p1name||"Ollie";
